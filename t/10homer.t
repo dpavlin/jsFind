@@ -103,6 +103,6 @@ diag "homer_words.txt created";
 
 my $total_words = scalar keys %words_usage;
 
-cmp_ok($t->to_jsfind("./html/homer"), '==', $total_words, " jsfind index with $total_words words");
+cmp_ok($t->to_jsfind(dir=>"./html/homer"), '==', $total_words, " jsfind index with $total_words words");
 
 #print Dumper($t);
