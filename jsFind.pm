@@ -1,6 +1,6 @@
 package jsFind;
 
-use 5.008004;
+use 5.005;
 use strict;
 use warnings;
 use HTML::Entities;
@@ -56,6 +56,9 @@ You don't need to use swish-e to create index
 You can programatically (and incrementaly) create index for jsFind
 
 =back
+
+You can also examine examples which come as tests with this module,
+for example C<t/04words.t>.
 
 =head1 jsFind methods
 
@@ -845,6 +848,8 @@ __END__
 jsFind web site L<http://www.elucidsoft.net/projects/jsfind/>
 
 B-Trees in perl web site L<http://perl.plover.com/BTree/>
+
+This module web site L<http://www.rot13.org/~dpavlin/jsFind.html>
 
 =head1 AUTHORS
 
