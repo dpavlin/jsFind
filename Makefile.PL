@@ -24,8 +24,8 @@ tree.png: tree.dot
 #words.png: words.dot
 #	dot -Tpng -o words.png words.dot
 
-html: jsFind.pm
-	pod2html jsFind.pm > jsFind.html && rm pod2htm?.tmp
+html: blib/lib/jsFind.pm all
+	pod2html blib/lib/jsFind.pm jsFind.html
 
 MAKE_MORE
 }
