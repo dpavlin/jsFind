@@ -79,13 +79,19 @@ function intersect_results(data)
  From David Flanagan's, _Javascript:_The Definitive_Guide_, pg. 294-5,
   published by O'Reilly, 4th edition, 2002
 */
+
+var debug_div = null;
+
 function debug(msg)
 {
 //  return; // Disable debugging
 
-  var debug_div = document.getElementById('debug');
+  if (! debug_div) debug_div = document.getElementById('debug');
 
-  if (debug_div) debug_div.innerHTML += msg+"<br/>\n";
+  if (debug_div) {
+  	debug_div.appendChild(document.createTextNode(msg));
+	debug_div.appendChild(document.createElement("br"));
+  }
 }
 
 // 
