@@ -34,8 +34,8 @@ html: blib/lib/jsFind.pm all
 	pod2html blib/lib/jsFind.pm jsFind.html
 
 clean ::
-	rm tree.* words.*
-	cd html && rm -Rf entities entities-utf8/ lorem/ words/
+	rm -f tree.* words.* homer_*
+	cd html && rm -Rf entities/ entities-utf8/ lorem/ words/ homer/ test_data.js
 
 MAKE_MORE
 }
