@@ -1,0 +1,53 @@
+<!DOCTYPE html PUBLIC
+          "-//W3C//DTD XHTML 1.0 Strict//EN"
+          "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en" lang="en">
+  <head>
+    <meta http-equiv="Content-Type" content="text/html; charset=iso-8859-1"/>
+    <title>jsFind Example</title>
+    <script src="js/getargs.js" type="text/javascript"></script>
+    <script src="js/search.js" type="text/javascript"></script>
+    <script src="js/usage.js" type="text/javascript"></script>
+  </head>
+
+  <body>
+
+    <h1>Example Search with jsFind</h3>
+
+    <script type="text/javascript">
+      var args=getArgs();
+    </script>
+    
+    <form name="search" onsubmit="return go(this);">
+      <font color="maroon"><b>Query:</b></font>&nbsp;
+      <script type="text/javascript">
+        document.write("<input name=\"query\" value=\"");
+
+        if(args.search)
+        {
+          var search_string = args.search.replace(/\+/gi," ");
+          document.write(search_string);
+        }
+
+        document.write("\" type=\"text\" size=\"60\"/>\n");
+      </script>
+
+      <input type="SUBMIT" value="Submit"/><br/>
+    </form>
+
+    <script type="text/javascript">
+
+      if (args.search)
+      {
+        document.write("<div id=\"results\"><h2>Please wait...</h2></div>\n");
+        doSearch(args.search, printResults);
+      }      
+
+    </script>
+
+    <p>Enter your keywords to search for seperated by spaces.<br/>The
+      results will be only those documents which contain <b>ALL</b> of the
+      requested keywords</p>
+
+  </body>
+</html>
