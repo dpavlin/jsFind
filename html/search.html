@@ -35,8 +35,7 @@
       <script type="text/javascript">
         document.write("<input name=\"query\" value=\"");
 
-        if(args.query)
-        {
+        if (args.query) {
           var search_string = args.query.replace(/\+/gi," ");
           document.write(search_string);
         }
@@ -49,8 +48,7 @@
 
     <script type="text/javascript">
 
-      if (args.query)
-      {
+      if (args.query) {
         document.write("<div id=\"results\"><h2>Please wait...</h2></div>\n");
         doSearch(args.index_name, args.query, printResults);
       }      
