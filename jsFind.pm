@@ -3,8 +3,9 @@ package jsFind;
 use 5.008004;
 use strict;
 use warnings;
+use HTML::Entities;
 
-our $VERSION = '0.02';
+our $VERSION = '0.03';
 
 =head1 NAME
 
@@ -310,9 +311,14 @@ into different one (probably UTF-8):
 
  $root->to_jsfind('/full/path/to/index/dir/','ISO-8859-2','UTF-8');
 
+Destination encoding is UTF-8 by default, so you don't have to specify it.
+
+ $root->to_jsfind('/full/path/to/index/dir/','WINDOWS-1250');
+
 =cut
 
 my $iconv;
+my $iconv_l1;
 
 sub to_jsfind {
 	my $self = shift;
@@ -320,12 +326,16 @@ sub to_jsfind {
 	my $path = shift || confess "to_jsfind need path to your index!";
 
 	my ($from_cp,$to_cp) = @_;
+
+	$to_cp ||= 'UTF-8';
+
 	if ($from_cp && $to_cp) {
 		$iconv = Text::Iconv->new($from_cp,$to_cp);
 	}
+	$iconv_l1 = Text::Iconv->new('ISO-8859-1',$to_cp);
 
 	$path .= "/" if ($path =~ /\/$/);
-	carp "create directory for index '$path': $!" if (! -w $path);
+	#carp "creating directory for index '$path'" if (! -w $path);
 
 	return $self->root->to_jsfind($path,"0");
 }
@@ -340,17 +350,25 @@ sub default_cmp {
 
 This is internal function to recode charset.
 
+It will also try to decode HTML::Entities in data.
+
 =cut
 
 sub _recode {
 	my $self = shift;
 	my $text = shift || return;
 
-	if ($iconv) {
-		return $iconv->convert($text) || $text;
-	} else {
-		return $text;
+	sub _decode_html_entities {
+		my $data = shift || return;
+		$data = $iconv_l1->convert(decode_entities($data)) || croak "entity decode problem: $data";
 	}
+
+	if ($iconv) {
+		$text = $iconv->convert($text) || $text && carp "convert problem: $text";
+		$text =~ s/(\&\w+;)/_decode_html_entities($1)/ges;
+	}
+
+	return $text;
 }
 
 #####################################################################
@@ -723,6 +741,25 @@ sub to_dot {
 	$dot;
 }
 
+=head3 to_xml
+
+Escape <, >, & and ", and to produce valid XML
+
+=cut
+
+my %escape = ('<'=>'&lt;', '>'=>'&gt;', '&'=>'&amp;', '"'=>'&quot;');
+my $escape_re  = join '|' => keys %escape;
+
+sub to_xml {
+	my $self = shift || confess "you should call to_xml as object!";
+
+	my $d = shift || return;
+	$d = $self->SUPER::_recode($d);
+	confess "escape_re undefined!" unless ($escape_re);
+	$d =~ s/($escape_re)/$escape{$1}/g;
+	return $d;
+}
+
 =head3 to_jsfind
 
 Create jsFind xml files
@@ -732,6 +769,7 @@ Create jsFind xml files
 Returns number of elements created
 
 =cut
+
 
 sub to_jsfind {
 	my $self = shift;
@@ -753,22 +791,22 @@ sub to_jsfind {
 		my $key = lc($k->[$i]);
 
 		if ($key) {
-			$key_xml .= qq{<k>$key</k>};
-			$data_xml .= qq{<e>};
+			$key_xml .= '<k>'.$self->to_xml($key).'</k>';
+			$data_xml .= '<e>';
 	#use Data::Dumper;
 	#print Dumper($d->[$i]);
 			foreach my $path (keys %{$d->[$i]}) {
-				$data_xml .= '<l f="'.($d->[$i]->{$path}->{'f'} || 1).'" t="'.($d->[$i]->{$path}->{'t'} || 'no title').'">'.$path.'</l>';
+				$data_xml .= '<l f="'.($d->[$i]->{$path}->{'f'} || 1).'" t="'.$self->to_xml($d->[$i]->{$path}->{'t'} || 'no title').'">'.$self->to_xml($path).'</l>';
 				$nr_keys++;
 			}
-			$data_xml .= qq{</e>};
+			$data_xml .= '</e>';
 		}
 
 		$nr_keys += $s->[$i]->to_jsfind("$path/$file","$i") if ($s->[$i]);
 	}
 
-	$key_xml .= "</n>";
-	$data_xml .= "</d>";
+	$key_xml .= '</n>';
+	$data_xml .= '</d>';
 
 	if (! -e $path) {
 		mkpath($path) || croak "can't create dir '$path': $!";
@@ -777,8 +815,8 @@ sub to_jsfind {
 	open(K, "> ${path}/${file}.xml") || croak "can't open '$path/$file.xml': $!";
 	open(D, "> ${path}/_${file}.xml") || croak "can't open '$path/_$file.xml': $!";
 
-	print K $self->SUPER::_recode($key_xml);
-	print D $self->SUPER::_recode($data_xml);
+	print K $key_xml;
+	print D $data_xml;
 
 	close(K);
 	close(D);
