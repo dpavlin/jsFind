@@ -50,24 +50,38 @@ var test_failed = false;
 var word_nr = -1;	// first emement is word_nr++
 var words = Array();
 
-
-function debug(msg) {
+function msg_debug(msg) {
 	debug_output += msg+"<br/>\n";
-	test_div.innerHTML += msg+'<br/>';
+    	test_div.appendChild(document.createTextNode("DEBUG: "+msg));
+    	test_div.appendChild(document.createElement("br"));
 	return;
 }
 
 function msg_error(msg) {
-	debug('<span style="color: red;">'+msg+'</span>');
-	bad_div.innerHTML += '<span style="color: red;">'+msg+'</span><br/>';
+	var e = document.createElement("span");
+//	e.style.color = 'red';
+    	e.appendChild(document.createTextNode(msg));
+    	bad_div.appendChild(e);
+    	bad_div.appendChild(document.createElement("br"));
+
+	test_div.appendChild(e);
+    	test_div.appendChild(document.createElement("br"));
+
 	test_error++;
 	test_failed = true;
 	return true;
 }
 
 function msg_ok(msg) {
-	debug('<span style="color: green;">'+msg+'</span>');
-	good_div.innerHTML += '<span style="color: green;">'+msg+'</span><br/>';
+	var e = document.createElement("span");
+	e.style.color = 'green';
+    	e.appendChild(document.createTextNode(msg));
+    	good_div.appendChild(e);
+    	good_div.appendChild(document.createElement("br"));
+
+	test_div.appendChild(e);
+    	test_div.appendChild(document.createElement("br"));
+
 	test_ok++;
 	return true;
 }
@@ -79,6 +93,8 @@ function got_result(result) {
 
 	var word = words[word_nr];
 	var len = 0;
+	for (var i in result) len++;
+	result.length = len;
 	for (var i in test_data[word]) len++;
 
 	if (result.length == len) {
@@ -88,17 +104,18 @@ function got_result(result) {
 	else	msg_error("too fiew results "+result.length+" < "+len);
 
 	for(var i=result.length-1; i>=0; i--) {
-		var test_hit = i+": <em>"+
-				result[i].title+"</em> * <tt>"+
-				result[i].link+"</tt> * "+
+		var test_hit = i+": '"+
+				result[i].title+"' link: "+
+				result[i].link+" frequency: "+
 				result[i].frequency;
 
 		if ( test_data[ words[word_nr] ][ result[i].link ] != result[i].frequency ) {
-			msg_error("error in frequency for word: <b>"+words[word_nr]+"</b> [hit "+i+"] "+test_data[ words[word_nr] ][ result[i].link ]+" != "+result[i].frequency+"<br/>"+test_hit);
+			msg_error("error in frequency for word: '"+words[word_nr]+"' [hit "+i+"] "+test_data[ words[word_nr] ][ result[i].link ]+" != "+result[i].frequency);
+			msg_error("HIT "+test_hit);
 
 			results_output += test_hit;
 		} else {
-			debug(words[word_nr]+" "+i+" "+result[i].frequency);
+			msg_debug("OK: "+words[word_nr]+" "+i+" "+result[i].frequency);
 		}
 
 	}
@@ -119,7 +136,7 @@ function do_test() {
 
 	for (word in test_data) {
 		words[test_words] = word;
-		debug("word "+test_words+" is <b>"+words[test_words]+"</b>");
+		msg_debug("word "+test_words+" is "+words[test_words]);
 		test_words++;
 	}
 
@@ -137,8 +154,9 @@ function do_search() {
 		debug_output = '';
 		test_failed = false;
 
-		debug("search for "+words[word_nr]+" ["+word_nr+"]");
+		msg_debug("search for "+words[word_nr]+" ["+word_nr+"]");
 
+		results = null;
         	doSearch('homer', words[word_nr], got_result);
 
 
@@ -149,7 +167,7 @@ function do_search() {
 		}
 
 	} else {
-		test_div.innerHTML += "<hr/>tested "+word_nr+" words, "+test_ok+" test passed, "+test_error+" test failed.<hr/>";
+		msg_debug("tested "+word_nr+" words, "+test_ok+" test passed, "+test_error+" test failed.");
 	}
 }
 
