@@ -12,16 +12,16 @@ BEGIN { use_ok('jsFind'); }
 
 my $t = new jsFind B => 100;
 
-ok(-e "t/ulyss12.txt", "The Project Gutenberg EBook of Ulysses, by James Joyce");
+ok(-e "t/homer.txt", "Homer: The Odyssey preface");
 
 my $p = 0;
 my $text = '';
 my %words;
-my $max = 1;
+my $max = 2;
 
 my $res;
 
-ok(open(U, "t/ulyss12.txt"), "open ulyss12.txt");
+ok(open(U, "t/homer.txt"), "open homer.txt");
 while(<U>) {
 	chomp;
 	if (/^\s*$/) {
@@ -78,4 +78,4 @@ ok($test_data, "test_data saved");
 
 my $total_words = scalar keys %words;
 
-cmp_ok($t->to_jsfind("./html/ulyss"), '==', $total_words, " jsfind index with $total_words words");
+cmp_ok($t->to_jsfind("./html/homer"), '==', $total_words, " jsfind index with $total_words words");
