@@ -86,7 +86,15 @@ sub new {
 
 Search, insert, append or replace data in B-Tree
 
- 
+ $t->B_search(
+ 	Key => 'key value',
+	Data => { "path" => {
+			"t" => "title of document",
+			"f" => 99,
+		},
+	Insert => 1,
+	Append => 1,
+ );
 
 Semantics:
 

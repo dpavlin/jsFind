@@ -3,3 +3,7 @@ Makefile.PL
 MANIFEST
 README
 jsFind.pm
+html/search.html
+html/js/search.js
+html/js/usage.js
+html/js/getargs.js
