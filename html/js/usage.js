@@ -28,6 +28,7 @@
 function go(f)
 {
   var form = document.getElementById('search');
+  if (! form && document.all) form = eval('document.all.search');
   var query = form.elements['query'].value;
   var index_name = form.elements['index_name'].options[form.elements['index_name'].selectedIndex].value;
 
