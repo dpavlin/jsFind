@@ -1,0 +1,175 @@
+<!DOCTYPE html PUBLIC
+          "-//W3C//DTD XHTML 1.0 Strict//EN"
+          "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en" lang="en">
+  <head>
+    <meta http-equiv="Content-Type" content="text/html; charset=iso-8859-1"/>
+    <title>jsFind Test page</title>
+    <script src="js/search.js" type="text/javascript"></script>
+    <script src="test_data.js" type="text/javascript"></script>
+    <script type="text/javascript">
+
+/*
+var test_data = {
+          'by': {
+                    '33': 1,
+                    '28': 1,
+                    '7': 2,
+                    '91': 1,
+                    '78': 2,
+                    '8': 1,
+                    '1': 2,
+                    '16': 1,
+                    '23': 1,
+                    '100': 1,
+                    '65': 1
+                  },
+          'voice.': {
+                        '80': 1
+                      }
+};
+*/
+
+function get_div(name) {
+	var div = document.getElementById(name);
+	if (! div) alert("can't find div "+name);
+	return div;
+}
+
+var good_div = null;
+var bad_div = null;
+var test_div = null;
+
+
+var results_output = '';
+var debug_output = '';
+var test_ok = 0;
+var test_error = 0;
+var test_failed = false;
+
+var word_nr = -1;	// first emement is word_nr++
+var words = Array();
+
+
+function debug(msg) {
+	debug_output += msg+"<br/>\n";
+	test_div.innerHTML += msg+'<br/>';
+	return;
+}
+
+function msg_error(msg) {
+	debug('<span style="color: red;">'+msg+'</span>');
+	bad_div.innerHTML += '<span style="color: red;">'+msg+'</span><br/>';
+	test_error++;
+	test_failed = true;
+	return true;
+}
+
+function msg_ok(msg) {
+	debug('<span style="color: green;">'+msg+'</span>');
+	good_div.innerHTML += '<span style="color: green;">'+msg+'</span><br/>';
+	test_ok++;
+	return true;
+}
+
+function got_result(result) {
+	if (result.length < 0) {
+		msg_error("no results for word "+words[word_nr]);
+	}
+
+	var word = words[word_nr];
+	var part = test_data[word];
+
+	if (result.length == part.length) {
+		msg_ok("found "+result.lengh+" results");
+	} else if ( result.length > part.length )
+		msg_error("too much results "+result.length+" > "+part.length)
+	else	msg_error("too fiew results "+result.length+" < "+part.length);
+
+	for(var i=result.length-1; i>=0; i--) {
+		var test_hit = i+": <em>"+
+				result[i].title+"</em> * <tt>"+
+				result[i].link+"</tt> * "+
+				result[i].frequency;
+
+		if ( test_data[ words[word_nr] ][ result[i].link ] != result[i].frequency ) {
+			msg_error("error in frequency for word: <b>"+words[word_nr]+"</b> [hit "+i+"] "+test_data[ words[word_nr] ][ result[i].link ]+" != "+result[i].frequency+"<br/>"+test_hit);
+
+			results_output += test_hit;
+		} else {
+			debug(words[word_nr]+" "+i+" "+result[i].frequency);
+		}
+
+	}
+
+	// try next search
+	if (word_nr < words.length) do_search();
+
+	return true;
+}
+
+function do_test() {
+
+	good_div = get_div('good');
+	bad_div = get_div('bad');
+	test_div = get_div('debug');
+
+	var test_words = 0;
+
+	for (word in test_data) {
+		words[test_words] = word;
+		debug("word "+test_words+" is <b>"+words[test_words]+"</b>");
+		test_words++;
+	}
+
+	do_search();
+}
+
+
+function do_search() {
+
+	word_nr++;
+
+	if (word_nr < words.length && words[word_nr] != 'undefined') {
+
+		results_output = '';
+		debug_output = '';
+		test_failed = false;
+
+		debug("search for "+words[word_nr]+" ["+word_nr+"]");
+
+        	doSearch('ulyss', words[word_nr], got_result);
+
+
+		if (1 || test_failed) {
+			if (test_div) test_div.innerHTML += debug_output + results_output;
+		} else {
+			if (test_div) test_div.innerHTML += debug_output;
+		}
+
+	} else {
+		test_div.innerHTML += "<hr/>tested "+word_nr+" words, "+test_ok+" test passed, "+test_error+" test failed.<hr/>";
+	}
+}
+
+    </script>
+  </head>
+
+  <body onLoad="do_test();">
+
+    <div style="color: blue;">
+    This is test html for jsFind -- it might take a long time on slower
+    computers and/or browsers, so please be patient!
+    </div>
+
+    <div id="good" style="border: 1px solid green; width: 30%; float: left;">
+    </div>
+
+    <div id="bad" style="border: 1px solid red; width: 30%; float: right;">
+    </div>
+
+    <div id="debug" style="color: gray;">
+    </div>
+
+  </body>
+</html>
