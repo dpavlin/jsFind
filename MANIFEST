@@ -7,6 +7,7 @@ html/search.html
 html/js/search.js
 html/js/usage.js
 html/js/getargs.js
+html/test.html
 t/01load.t
 t/02btree.t
 t/03insert.t
@@ -15,4 +16,6 @@ t/05entities.t
 t/06base62.t
 t/90xmllint.t
 t/99pod.t
+t/10homer.pl
+t/homer.txt
 META.yml                                 Module meta-data (added by MakeMaker)
