@@ -17,9 +17,12 @@ ok(-e "t/homer.txt", "Homer: The Odyssey preface");
 my $p = 0;
 my $text = '';
 my %words;
-my $max = 2;
+my $word_count = 0;
+my $max_words = 100;
 
 my $res;
+
+my $full_text;
 
 ok(open(U, "t/homer.txt"), "open homer.txt");
 while(<U>) {
@@ -27,14 +30,20 @@ while(<U>) {
 	if (/^\s*$/) {
 		$p++;
 
+		$full_text .= "\n" if ($full_text);
+		$full_text = "paragraph $p\n\n";
+
 		diag "paragraph $p";
 
 		my %usage;
-		foreach (split(/\s+/,lc($text))) {
+
+		my @words = split(/\s+/,lc($text));
+
+		foreach (@words) {
 			$usage{$_}++;
 		}
 
-		foreach my $word (keys %usage) {
+		foreach my $word (@words) {
 
 			$words{$word} += $usage{$word};
 
@@ -50,11 +59,17 @@ while(<U>) {
 				Insert => 1,
 				Append => 1,
 			);
+
+			$word_count++;
+
+			$full_text .= "$word ";
+
+			last if ($max_words && $word_count >= $max_words);
 		}
 
 		$text = '';
 
-		last if ($max && $max == $p);
+		last if ($max_words && $word_count >= $max_words);
 	} else {
 		$text .= $_;
 	}
@@ -75,6 +90,18 @@ ok($test_data, "test_data saved");
 #	print STDERR "$w: $words{$w}\n";
 #	$sum += $words{$w};
 #}
+
+if (open(T,"> homer_text.txt")) {
+	print T $full_text;
+	close(T);
+}
+diag "homer_text.txt created";
+
+if (open(T,"> homer_words.txt")) {
+	print T $t->to_string;
+	close(T);
+}
+diag "homer_words.txt created";
 
 my $total_words = scalar keys %words;
 
