@@ -16,16 +16,28 @@
 
     <script type="text/javascript">
       var args=getArgs();
+      function select_option(value,text,selected) {
+        document.write('<option value="'+value+'"');
+	if (value == selected) document.write(' selected');
+	document.write('>'+text+'</option>');
+      }
     </script>
     
     <form name="search" onsubmit="return go(this);">
-      <font color="maroon"><b>Query:</b></font>&nbsp;
+      <font color="maroon">Query</font>
+      <script type="text/javascript">
+        document.write('<select name="index_name">');
+        select_option("lorem","Lorem example",args.index_name);
+        select_option("words","Words from dict",args.index_name);
+        document.write('</select>');
+      </script>
+      for
       <script type="text/javascript">
         document.write("<input name=\"query\" value=\"");
 
-        if(args.search)
+        if(args.query)
         {
-          var search_string = args.search.replace(/\+/gi," ");
+          var search_string = args.query.replace(/\+/gi," ");
           document.write(search_string);
         }
 
@@ -37,10 +49,10 @@
 
     <script type="text/javascript">
 
-      if (args.search)
+      if (args.query)
       {
         document.write("<div id=\"results\"><h2>Please wait...</h2></div>\n");
-        doSearch(args.search, printResults);
+        doSearch(args.index_name, args.query, printResults);
       }      
 
     </script>

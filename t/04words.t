@@ -33,7 +33,7 @@ if (-r $dict) {
 
 		$t->B_search(Key => $_,
 			Data => {
-				"$dict/$_" => {
+				"$dict" => {
 						t => "word: $_",
 						f => 1,
 					}
@@ -57,9 +57,9 @@ if (-r $dict) {
 		print T $t->to_dot;
 		close(T);
 	}
-	print STDERR " words.txt created\n";
+	print STDERR " words.dot created\n";
 
-	cmp_ok($t->to_jsfind("./html"), '==', $max, " jsfind index");
+	cmp_ok($t->to_jsfind("./html/words"), '==', $max, " jsfind index");
 }
 
 

@@ -33,6 +33,7 @@ function go(f)
   }
 
   var query=document.search.query.value;
+  var index_name=document.search.index.value;
 
   if(query == null || query == "")
   {
@@ -42,7 +43,9 @@ function go(f)
 
   var parsed_string = query.replace(/\s/gi,"+");
   //var url=location.host+location.pathname+"?search="+parsed_string;
-  var url=location.pathname+"?search="+parsed_string;
+  var url=location.pathname+"?";
+  if (index) url += "index_name="+index_name+"&";
+  url += "search="+parsed_string;
   location = url;
 
   return false;

@@ -6,7 +6,7 @@ function getArgs()
 {
   var args = new Object();
   var query = location.search.substring(1);
-  var pairs = query.split(",");
+  var pairs = query.split("&");
   for(var i=0; i<pairs.length; i++)
   {
     var pos = pairs[i].indexOf('=');
