@@ -10,7 +10,7 @@ use Data::Dumper;
 
 BEGIN { use_ok('jsFind'); }
 
-my $t = new jsFind B => 10;
+my $t = new jsFind B => 100;
 
 ok(-e "t/homer.txt", "Homer: The Odyssey preface");
 
