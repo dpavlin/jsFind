@@ -262,6 +262,7 @@ function traverseTree(xmldoc, url, query, result_handler)
                       traverseTree,query,result_handler))
           {
             debug("Unable to locate key "+query);
+            result_handler(new Array());
           }
           // make sure of garbage collection
           xmldoc=null;
@@ -275,6 +276,7 @@ function traverseTree(xmldoc, url, query, result_handler)
                     loadData, i, result_handler))
         {
           debug("ERROR: Unable to locate data "+query);
+          result_handler(new Array());
         }
         // make sure of garbage collection
         xmldoc=null;
@@ -283,10 +285,11 @@ function traverseTree(xmldoc, url, query, result_handler)
     }
   }
   // Look past the end...
-  if(!loadXML(url.replace(".xml","/"+convert(i)+".xml"),
+  if(keys.length == 0 || !loadXML(url.replace(".xml","/"+convert(i)+".xml"),
               traverseTree,query,result_handler))
   {
     debug("Unable to locate key "+query);
+    result_handler(new Array());
   }
   // make sure of garbage collection
   xmldoc=null;
