@@ -30,59 +30,54 @@ var test_data = {
 };
 */
 
-function get_div(name) {
+function get_el(name) {
 	var div = document.getElementById(name);
 	if (! div) alert("can't find div "+name);
 	return div;
 }
 
-var good_div = null;
-var bad_div = null;
 var test_div = null;
 
 
-var results_output = '';
-var debug_output = '';
-var test_ok = 0;
-var test_error = 0;
+var passed_tests = 0;
+var failed_tests = 0;
 var test_failed = false;
 
 var word_nr = -1;	// first emement is word_nr++
 var words = Array();
+var total_words = null;
 
 function msg_debug(msg) {
-	debug_output += msg+"<br/>\n";
-    	test_div.appendChild(document.createTextNode("DEBUG: "+msg));
+	var e = document.createElement("span");
+	e.setAttribute('style', 'color: black;');
+    	e.appendChild(document.createTextNode(msg));
+    	test_div.appendChild(e);
     	test_div.appendChild(document.createElement("br"));
 	return;
 }
 
 function msg_error(msg) {
 	var e = document.createElement("span");
-//	e.style.color = 'red';
+	e.setAttribute('style', 'color: red;');
     	e.appendChild(document.createTextNode(msg));
-    	bad_div.appendChild(e);
-    	bad_div.appendChild(document.createElement("br"));
 
 	test_div.appendChild(e);
     	test_div.appendChild(document.createElement("br"));
 
-	test_error++;
+	failed_tests++;
 	test_failed = true;
 	return true;
 }
 
 function msg_ok(msg) {
 	var e = document.createElement("span");
-	e.style.color = 'green';
+	e.setAttribute('style', 'color: green;');
     	e.appendChild(document.createTextNode(msg));
-    	good_div.appendChild(e);
-    	good_div.appendChild(document.createElement("br"));
 
 	test_div.appendChild(e);
     	test_div.appendChild(document.createElement("br"));
 
-	test_ok++;
+	passed_tests++;
 	return true;
 }
 
@@ -91,34 +86,50 @@ function got_result(result) {
 		msg_error("no results for word "+words[word_nr]);
 	}
 
+	var i;
+
 	var word = words[word_nr];
 	var len = 0;
-	for (var i in result) len++;
+	for (i in result) len++;
 	result.length = len;
-	for (var i in test_data[word]) len++;
+	len = 0;
+	for (i in test_data[word]) len++;
 
 	if (result.length == len) {
-		msg_ok("found "+result.lengh+" results");
+		msg_ok("found "+result.length+" results");
 	} else if ( result.length > len )
 		msg_error("too much results "+result.length+" > "+len)
 	else	msg_error("too fiew results "+result.length+" < "+len);
 
-	for(var i=result.length-1; i>=0; i--) {
+	for(i=result.length-1; i>=0; i--) {
 		var test_hit = i+": '"+
 				result[i].title+"' link: "+
 				result[i].link+" frequency: "+
 				result[i].frequency;
 
 		if ( test_data[ words[word_nr] ][ result[i].link ] != result[i].frequency ) {
-			msg_error("error in frequency for word: '"+words[word_nr]+"' [hit "+i+"] "+test_data[ words[word_nr] ][ result[i].link ]+" != "+result[i].frequency);
+			msg_error("error in frequency "+i+": '"+words[word_nr]+"' "+test_data[ words[word_nr] ][ result[i].link ]+" != "+result[i].frequency);
 			msg_error("HIT "+test_hit);
 
-			results_output += test_hit;
 		} else {
-			msg_debug("OK: "+words[word_nr]+" "+i+" "+result[i].frequency);
+			msg_ok("OK frequency "+i+": '"+words[word_nr]+"' ["+result[i].frequency+"]");
 		}
 
 	}
+
+	if (test_failed) {
+		get_el('debug').appendChild(test_div);
+		get_el('debug').appendChild(debug_div);
+	} else {
+		// uncomment this to show also passed tests
+		//get_el('debug').appendChild(test_div);
+	}
+
+	get_el('nr_words').value = word_nr;
+	get_el('nr_tests').value = passed_tests + test_failed;
+	get_el('nr_passed').value = passed_tests;
+	get_el('nr_failed').value = failed_tests;
+	get_el('completed').value = (word_nr * 100 / total_words).toPrecision(4);
 
 	// try next search
 	if (word_nr < words.length) do_search();
@@ -128,18 +139,19 @@ function got_result(result) {
 
 function do_test() {
 
-	good_div = get_div('good');
-	bad_div = get_div('bad');
-	test_div = get_div('debug');
+	test_div = document.createElement("div");
+	debug_div = document.createElement("div");
 
-	var test_words = 0;
+	total_words = 0;
 
 	for (word in test_data) {
-		words[test_words] = word;
-		msg_debug("word "+test_words+" is "+words[test_words]);
-		test_words++;
+		words[total_words] = word;
+		msg_debug("word "+total_words+": "+words[total_words]);
+		total_words++;
 	}
 
+	get_el('debug').appendChild(test_div);
+	get_el('debug').appendChild(debug_div);
 	do_search();
 }
 
@@ -148,26 +160,24 @@ function do_search() {
 
 	word_nr++;
 
+	test_div = document.createElement("div");
+	debug_div = document.createElement("div");
+
 	if (word_nr < words.length && words[word_nr] != 'undefined') {
 
-		results_output = '';
-		debug_output = '';
 		test_failed = false;
 
-		msg_debug("search for "+words[word_nr]+" ["+word_nr+"]");
+		msg_debug("");
+		msg_debug("search "+word_nr+": "+words[word_nr]);
 
 		results = null;
         	doSearch('homer', words[word_nr], got_result);
 
-
-		if (1 || test_failed) {
-			if (test_div) test_div.innerHTML += debug_output + results_output;
-		} else {
-			if (test_div) test_div.innerHTML += debug_output;
-		}
-
 	} else {
-		msg_debug("tested "+word_nr+" words, "+test_ok+" test passed, "+test_error+" test failed.");
+		msg_debug("");
+		msg_debug("tested "+word_nr+" words, "+passed_tests+" test passed, "+failed_tests+" test failed.");
+		get_el('debug').appendChild(test_div);
+		get_el('debug').appendChild(debug_div);
 	}
 }
 
@@ -177,15 +187,17 @@ function do_search() {
   <body onLoad="do_test();">
 
     <div style="color: blue;">
-    This is test html for jsFind -- it might take a long time on slower
-    computers and/or browsers, so please be patient!
+      This is test html for jsFind -- it might take a long time on slower
+      computers and/or browsers, so please be patient!
     </div>
 
-    <div id="good" style="border: 1px solid green; width: 30%; float: left;">
-    </div>
-
-    <div id="bad" style="border: 1px solid red; width: 30%; float: right;">
-    </div>
+    <form>
+      Words:<input type="text" id="nr_words" size="4" value="0" />
+      &nbsp;Tests:<input type="text" id="nr_tests" size="4" value="0" />
+      &nbsp;Passed:<input type="text" id="nr_passed" size="4" value="0" />
+      &nbsp;Failed:<input type="text" id="nr_failed" size="4" value="0" />
+      &nbsp;Completed:<input type="text" id="completed" size="4" value="0" />%
+    </form>
 
     <div id="debug" style="color: gray;">
     </div>
