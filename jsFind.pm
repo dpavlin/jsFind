@@ -695,7 +695,7 @@ sub to_dot {
 
 Create jsFind xml files
 
- my $nr=$tree->to_dot('/path/to/index','0');
+ my $nr=$tree->to_jsfind('/path/to/index','0');
 
 Returns number of elements created
 
@@ -706,6 +706,9 @@ sub to_jsfind {
 	my ($path,$file) = @_;
 
 	return 0 if $self->is_empty;
+
+	confess("path is undefined.") unless ($path);
+	confess("file is undefined. Did you call \$t->root->to_jsfind(..) instead of \$t->to_jsfind(..) ?") unless (defined($file));
 
 	my $nr_keys = 0;
 
