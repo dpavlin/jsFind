@@ -47,19 +47,21 @@ var word_nr = -1;	// first emement is word_nr++
 var words = Array();
 var total_words = null;
 
-function msg_debug(msg) {
+function create_color_msg(color,msg) {
 	var e = document.createElement("span");
-	e.setAttribute('style', 'color: black;');
+	e.setAttribute('style', 'color: '+color);
     	e.appendChild(document.createTextNode(msg));
-    	test_div.appendChild(e);
+	return e;
+}
+
+function msg_debug(msg) {
+    	test_div.appendChild(create_color_msg('black',msg));
     	test_div.appendChild(document.createElement("br"));
 	return;
 }
 
 function msg_error(msg) {
-	var e = document.createElement("span");
-	e.setAttribute('style', 'color: red;');
-    	e.appendChild(document.createTextNode(msg));
+	var e = create_color_msg('red',msg);
 
 	test_div.appendChild(e);
     	test_div.appendChild(document.createElement("br"));
@@ -70,9 +72,7 @@ function msg_error(msg) {
 }
 
 function msg_ok(msg) {
-	var e = document.createElement("span");
-	e.setAttribute('style', 'color: green;');
-    	e.appendChild(document.createTextNode(msg));
+	var e = create_color_msg('green',msg);
 
 	test_div.appendChild(e);
     	test_div.appendChild(document.createElement("br"));
@@ -129,7 +129,7 @@ function got_result(result) {
 	get_el('nr_tests').value = passed_tests + test_failed;
 	get_el('nr_passed').value = passed_tests;
 	get_el('nr_failed').value = failed_tests;
-	get_el('completed').value = (word_nr * 100 / total_words).toPrecision(4);
+	get_el('completed').value = ((word_nr + 1) * 100 / total_words).toPrecision(4);
 
 	// try next search
 	if (word_nr < words.length) do_search();
@@ -175,9 +175,15 @@ function do_search() {
 
 	} else {
 		msg_debug("");
-		msg_debug("tested "+word_nr+" words, "+passed_tests+" test passed, "+failed_tests+" test failed.");
-		get_el('debug').appendChild(test_div);
-		get_el('debug').appendChild(debug_div);
+		//msg_debug("tested "+word_nr+" words, "+passed_tests+" test passed, "+failed_tests+" test failed.");
+		var r = create_color_msg('blue'," tested "+word_nr+" words, ");
+		r.appendChild(create_color_msg('green', passed_tests));
+		r.appendChild(create_color_msg('blue'," tests passed, "));
+		r.appendChild(create_color_msg('red', failed_tests));
+		r.appendChild(create_color_msg('blue'," tests failed."));
+
+		get_el('debug').appendChild(r);
+		get_el('status').appendChild(r);
 	}
 }
 
@@ -186,9 +192,9 @@ function do_search() {
 
   <body onLoad="do_test();">
 
-    <div style="color: blue;">
+    <div id="status" style="color: blue;">
       This is test html for jsFind -- it might take a long time on slower
-      computers and/or browsers, so please be patient!
+      computers and/or browsers, so please be patient!<br/>
     </div>
 
     <form>
