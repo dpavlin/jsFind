@@ -3,7 +3,7 @@
 use strict;
 use warnings;
 
-use Test::More tests => 5;
+use Test::More tests => 7;
 use blib;
 use jsFind;
 use Data::Dumper;
@@ -16,9 +16,10 @@ ok(-e "t/homer.txt", "Homer: The Odyssey preface");
 
 my $line = 0;
 my $text = '';
-my %words;
+my %words_usage;
 my $word_count = 0;
-my $max_words = 10;
+my $max_words;
+#$max_words = 100;
 
 my $res;
 
@@ -44,7 +45,7 @@ while(<U>) {
 
 		next if ($word eq '');
 
-		$words{$word} += $usage{$word};
+		$words_usage{"$word $line"} = $usage{$word};
 
 		$res->{$word}->{$line} = $usage{$word};
 
@@ -73,17 +74,20 @@ while(<U>) {
 my $test_data = Dumper($res);
 $test_data =~ s/=>/:/gs;
 $test_data =~ s/\$VAR1/var test_data/;
-open(JS, "> html/test_data.js") || die "can't open test_data.js: $!";
+ok(open(JS, "> html/test_data.js"), "test_data.js");
 print JS $test_data;
 close(JS);
 
 ok($test_data, "test_data saved");
 
-#my $sum = 0;
-#foreach my $w (keys %words) {
-#	print STDERR "$w: $words{$w}\n";
-#	$sum += $words{$w};
-#}
+my $sum = 0;
+ok(open(TD, "> homer_freq.txt"), "homer_freq.txt");
+foreach my $w (keys %words_usage) {
+	print TD "$w: $words_usage{$w}\n";
+	$sum += $words_usage{$w};
+}
+close(TD);
+diag "homer_freq.txt created";
 
 if (open(T,"> homer_text.txt")) {
 	print T $full_text;
@@ -97,8 +101,8 @@ if (open(T,"> homer_words.txt")) {
 }
 diag "homer_words.txt created";
 
-my $total_words = scalar keys %words;
+my $total_words = scalar keys %words_usage;
 
 cmp_ok($t->to_jsfind("./html/homer"), '==', $total_words, " jsfind index with $total_words words");
 
-print Dumper($t);
+#print Dumper($t);
