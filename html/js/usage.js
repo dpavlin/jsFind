@@ -93,8 +93,8 @@ function printResults(result)
   // Null result output
   if(result.length < 1)
   {
-    header = (d.getElementsByTagName("h2"))[0].firstChild;
     try {
+      header = (d.getElementsByTagName("h2"))[0].firstChild;
       header.replaceData(0, 14, "Nothing Found ");
     } catch(e) {}
 
