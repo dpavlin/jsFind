@@ -5,12 +5,12 @@ use warnings;
 
 use Test::More tests => 1;
 
-my $xmllint=eval { `which xmllint` };
 
-if (! $xmllint) {
-	ok(1, "skip xmllint");
-} else {
-	my $ok = eval { `xmllint --noout html/*/*.xml html/*/*/*.xml html/*/*/*/*.xml 2>&1` };
-	cmp_ok($ok, '==', '' , "xmllint $ok");
+SKIP: {
+	my $xmllint=eval { `which xmllint` };
+
+	skip "can't run xmllint", 1 unless ($xmllint);
+
+	cmp_ok(system(qq{xmllint --noout html/*/*.xml html/*/*/*.xml html/*/*/*/*.xml }), '==', 0, "xmllint");
 }
 
