@@ -8,20 +8,30 @@
     <script src="js/getargs.js" type="text/javascript"></script>
     <script src="js/search.js" type="text/javascript"></script>
     <script src="js/usage.js" type="text/javascript"></script>
-  </head>
-
-  <body>
-   <div>
-    <h1>Example Search with jsFind</h1>
-
     <script type="text/javascript">
-    // <!--
+      //<![CDATA[
       var args=getArgs();
       function select_option(value,text,selected) {
         document.write('<option value="'+value+'"');
 	if (value == selected) document.write(' selected');
 	document.write('>'+text+'</option>');
       }
+      function search_on_load() {
+	if (args.query) {
+		doSearch(args.index_name, args.query, printResults);
+	}      
+
+      }
+      //]]>
+    </script>
+  </head>
+
+  <body onLoad="search_on_load();">
+   <div>
+    <h1>Example Search with jsFind</h1>
+
+    <script type="text/javascript">
+    // <!--
     // -->
     </script>
     
@@ -55,14 +65,7 @@
     </div>
     </form>
 
-    <script type="text/javascript">
-    // <!--
-      if (args.query) {
-        document.write("<div id=\"results\"><h2>Please wait...</h2></div>\n");
-        doSearch(args.index_name, args.query, printResults);
-      }      
-    // -->
-    </script>
+    <div id="results">&nbsp;</div>
 
     <div>
       Enter your keywords to search for seperated by spaces.<br/>The
