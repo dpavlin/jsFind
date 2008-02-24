@@ -7,15 +7,19 @@ use Test::More;
 use blib;
 use jsFind;
 
-my $dict = '/usr/share/dict/words';
+my $dict;
 
-if (! -r $dict) {
-	plan skip_all => "no $dict";
-} else {
-	plan tests => 1;
+BEGIN {
+	$dict = '/usr/share/dict/words';
+
+	if (! -r $dict) {
+		plan skip_all => "no $dict";
+	} else {
+		plan tests => 2;
+	}
+
+	use_ok('jsFind');
 }
-
-BEGIN { use_ok('jsFind'); }
 
 my $t = new jsFind B => 20;
 
@@ -31,6 +35,8 @@ if (-r $dict) {
 	while (<D>) {
 		chomp;
 
+		next unless (/^\w+$/);
+
 		$t->B_search(Key => $_,
 			Data => {
 				"$dict" => {
@@ -42,7 +48,7 @@ if (-r $dict) {
 			Append => 1,
 		);
 		$i++;
-		last if ($i > $max);
+		last if ($i >= $max);
 	}
 
 	close(D);
